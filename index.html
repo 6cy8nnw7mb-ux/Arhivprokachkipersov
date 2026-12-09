@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Билды">
+<meta name="robots" content="noindex,nofollow">
+<title>Мои билды</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<style>
+:root{--bg1:#0b1020;--bg2:#1b2450;--acc:#8fb4ff;--rgb:70,90,160;--text:#f1f4ff;--mute:#b4bdd9;--line:rgba(255,255,255,.17);--star:#d9def2}
+[data-t="plum"]{--bg1:#0e090c;--bg2:#2c1526;--acc:#c98ab8;--rgb:130,70,120;--mute:#cdb4c6;--star:#e4dae0}
+[data-t="forest"]{--bg1:#07140f;--bg2:#15402e;--acc:#8ee6b4;--rgb:50,120,90;--mute:#aecfbe;--star:#d8eee2}
+[data-t="amber"]{--bg1:#150f07;--bg2:#47300f;--acc:#ffd27a;--rgb:130,95,45;--mute:#d8c7a6;--star:#f3e6cc}
+[data-t="light"]{--bg1:#e9edfa;--bg2:#cbd6f5;--acc:#4257c9;--rgb:255,255,255;--text:#161a2b;--mute:#4d5775;--line:rgba(40,50,90,.18);--star:#8f9bd0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--text);background:var(--bg1);min-height:100vh}
+#wall,#stars{position:fixed;inset:-20px;z-index:-1;pointer-events:none}
+#wall{background:radial-gradient(circle at 20% 10%,var(--bg2),transparent 60%),radial-gradient(circle at 90% 80%,var(--bg2),var(--bg1) 70%);background-size:cover;background-position:center}
+#stars svg{position:absolute;fill:var(--star);opacity:.82;filter:blur(1.5px)}
+.glass{border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -12px 24px rgba(255,255,255,.025),0 12px 30px rgba(0,0,0,.22);border-radius:24px}
+main{max-width:1080px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+header>div{display:flex;gap:8px}
+h1{font-size:26px;line-height:1.2}h2{font-size:18px;margin-bottom:12px}h3{font-size:14px;margin:18px 0 8px;color:var(--mute);font-weight:600}
+.pre,h1,h2,h3,.name,td,small{white-space:pre-line;overflow-wrap:anywhere}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:rgba(var(--rgb),.28);border:1px solid var(--line);border-radius:14px;min-height:40px;padding:8px 14px;cursor:pointer;transition:transform .2s,background .3s}
+button:active{transform:scale(.94)}
+button.on,button.main{background:var(--acc);color:var(--bg1);font-weight:600}
+input,textarea,select{width:100%;background:rgba(var(--rgb),.22);border:1px solid var(--line);border-radius:14px;padding:11px 13px;font-size:16px;outline:none}
+textarea{display:block;resize:none;overflow:hidden;min-height:46px;line-height:1.4}
+input:focus,textarea:focus,select:focus{border-color:var(--acc)}
+select option{color:#111}
+label.f{display:block;margin-top:12px;font-size:12.5px;color:var(--mute)}label.f>*{margin-top:4px;color:var(--text)}
+small{display:block;font-size:12px;color:var(--mute)}
+.wrap{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.stack{display:grid;gap:14px;align-items:start}
+.stack>*{min-width:0}
+.card{padding:16px;animation:up .45s both}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.tile{position:relative;padding:10px 10px 12px;text-align:center;cursor:pointer;animation:up .45s both}
+.tile .pic{width:100%;height:auto;aspect-ratio:1;border-radius:18px;font-size:44px;margin-bottom:8px}
+.tile .name{font-size:16px;font-weight:600;line-height:1.25}
+.tile:active{transform:scale(.96)}
+.star{position:absolute;right:18px;top:16px;color:var(--acc);font-size:20px;z-index:1;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.pic{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.09);border:1px solid var(--line);overflow:hidden;font-weight:700;color:var(--mute);flex:none}
+.pic img{width:100%;height:100%;object-fit:cover;min-height:0}
+.pic.r5{background:linear-gradient(160deg,rgba(130,96,55,.85),rgba(200,148,72,.85))}.pic.r4{background:linear-gradient(160deg,rgba(80,72,125,.85),rgba(148,112,190,.85))}.pic.r3{background:linear-gradient(160deg,rgba(55,88,115,.85),rgba(80,138,170,.85))}
+.pic.big{width:156px;height:156px;border-radius:26px;font-size:48px}
+.pic.big img,.pic.fit img{object-fit:contain}
+.hero{overflow:hidden;text-align:center;padding-bottom:18px}
+.banner{height:170px;background:linear-gradient(120deg,var(--bg2),var(--acc));background-size:cover;background-position:center;opacity:.92}
+.hero .pic{width:136px;height:136px;border-radius:50%;margin-top:-68px;position:relative;border:3px solid var(--acc);background-color:var(--bg2);font-size:50px;box-shadow:0 10px 28px rgba(0,0,0,.4)}
+.hero h1{margin:10px 16px 0}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 12px 0}
+.chip{border:1px solid var(--line);background:rgba(var(--rgb),.25);border-radius:999px;padding:5px 13px;font-size:13px}
+.item{text-align:center;padding:16px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0;padding-top:0}
+.item .name{font-size:17px;font-weight:700;margin-top:10px;line-height:1.3}
+.rank{display:inline-block;font-size:12px;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:1px 10px;margin-bottom:10px}
+.sets{display:flex;justify-content:center;gap:12px}.sets>div{flex:1;min-width:0;max-width:200px}
+.sets .pic.big{width:100%;max-width:156px;height:auto;aspect-ratio:1}
+table{width:100%;border-collapse:separate;border-spacing:0;margin-top:12px;text-align:left;font-size:14px;background:rgba(var(--rgb),.18);border:1px solid var(--line);border-radius:16px}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}tr:first-child td{border-top:0}td:first-child{width:42%;color:var(--mute)}
+.talents{display:flex;align-items:flex-start;justify-content:center;gap:6px}
+.talent{flex:1;max-width:100px;text-align:center;font-size:13px}
+.talent b{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 6px;border-radius:50%;border:2px solid var(--acc);background:rgba(var(--rgb),.3);font-size:21px}
+.arrow{line-height:58px;color:var(--acc);font-size:20px}
+.teams{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.teambox{border:1px solid var(--line);background:rgba(var(--rgb),.14);border-radius:18px;padding:12px}
+.team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;font-size:12px;margin-top:10px;overflow-wrap:anywhere;align-items:start}
+.team .pic{width:100%;max-width:68px;height:auto;aspect-ratio:1}
+.team .alt{margin-top:10px;opacity:.85}.team .alt .pic{max-width:46px;border-radius:12px}
+.team button{padding:2px 8px;font-size:12px;margin-top:6px;min-height:30px;max-width:100%}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.step{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border:1px solid var(--line);border-radius:999px;background:rgba(var(--rgb),.3);font-size:13px;min-height:36px}
+.step .pic{width:28px;height:28px;border-radius:50%;font-size:12px}
+.step.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.heroes{display:flex;gap:8px;overflow-x:auto;padding:4px}
+.heroes button{flex:none;width:76px;padding:6px 4px;font-size:11px;overflow:hidden}
+.mini button{min-height:34px;padding:4px 12px;font-size:13px}
+.row{display:flex;gap:10px;align-items:center}.row>div{flex:1;min-width:0}
+#over{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;z-index:5}
+#over.show{display:flex}
+#sheet{width:100%;max-width:720px;margin:0 auto;max-height:84vh;overflow:auto;padding:18px 16px calc(env(safe-area-inset-bottom) + 22px);border-radius:28px 28px 0 0;animation:up .35s}
+input[type=range]{padding:0;height:36px;background:none;border:0;accent-color:var(--acc)}
+p.empty{text-align:center;color:var(--mute);padding:14px 8px}
+@keyframes up{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@media (min-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+@media (min-width:820px){.stack{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}.banner{height:230px}.teams{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wall"></div>
+<div id="stars" aria-hidden="true"></div>
+<style id="glasscss"></style>
+<main id="app"></main>
+<div id="over"><div class="glass" id="sheet"></div></div>
+<input id="img" type="file" accept="image/*" hidden>
+<input id="imp" type="file" accept=".json,application/json" hidden>
+<script>
+const EL=['Пиро','Гидро','Анемо','Электро','Дендро','Крио','Гео'];
+const WP=['Одноручное','Двуручное','Древковое','Катализатор','Лук'];
+const STATS=[['sand','Пески времени'],['cup','Кубок пространства'],['crown','Корона разума']];
+const blank=()=>({chars:[],weapons:[],arts:[],theme:'plum',wall:'',glass:65});
+let S=blank(),V={s:'home'},rot={ti:0,who:'',sel:-1},timer=0,F={q:'',el:'',w:'',r:'',fav:false},pickFn=null,imgFn=null,db=null,saveError='';
+const $=id=>document.getElementById(id),app=$('app');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeImg=s=>typeof s==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s)?s:'';
+
+/* ---------- хранение ---------- */
+function openDB(){return new Promise((ok,no)=>{const r=indexedDB.open('mybuilds',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function fail(){saveError='Не удаётся сохранить данные. Проверьте, что вкладка не приватная и на телефоне есть место.';render()}
+function save(){clearTimeout(timer);timer=setTimeout(flush,300)}
+function flush(){
+ clearTimeout(timer);timer=0;
+ if(!db){fail();return}
+ try{const t=db.transaction('s','readwrite');t.objectStore('s').put(S,'state');t.onerror=t.onabort=fail}catch(e){fail()}
+}
+addEventListener('pagehide',()=>{if(timer)flush()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer)flush()});
+async function start(){
+ try{db=await openDB();S=await new Promise((ok,no)=>{const r=db.transaction('s').objectStore('s').get('state');r.onsuccess=()=>ok(r.result||blank());r.onerror=()=>no(r.error)})}
+ catch(e){db=null;saveError='Хранилище недоступно: изменения пропадут после закрытия.'}
+ navigator.storage?.persist?.();drawStars();look();render();
+}
+function look(){
+ if(!('glass'in S)){if(S.theme==='night')S.theme='plum';S.glass=65}
+ document.documentElement.dataset.t=S.theme;$('wall').style.backgroundImage=safeImg(S.wall)?`url(${S.wall})`:'';glass();
+}
+/* Значения пишутся числами: старый Safari не понимает переменные внутри backdrop-filter */
+function glass(){
+ const g=Math.min(100,Math.max(0,Number(S.glass??65)));
+ const a=(.72-g*.0068).toFixed(3),blur=Math.round(28-g*.2),sh=(.14-g*.0009).toFixed(3);
+ $('glasscss').textContent=`.glass{background:linear-gradient(145deg,rgba(255,255,255,${sh}),rgba(255,255,255,.015)),rgba(var(--rgb),${a});-webkit-backdrop-filter:blur(${blur}px) saturate(160%);backdrop-filter:blur(${blur}px) saturate(160%)}#sheet.glass{background-color:var(--bg1);background-color:color-mix(in srgb,var(--bg1) ${Math.round(92-g*.35)}%,transparent)}`;
+}
+function drawStars(){
+ /* шесть длинных неровных лучей */
+ const star=(rays,inner)=>{let p='';rays.forEach(([ang,len],i)=>{const next=rays[(i+1)%6][0]+(i===5?360:0),pt=(a,r)=>(100+r*Math.cos(a*Math.PI/180)).toFixed(1)+','+(100+r*Math.sin(a*Math.PI/180)).toFixed(1);p+=pt(ang-2,len)+' '+pt(ang+2,len*.96)+' '+pt((ang+next)/2,inner)+' '});return`<polygon points="${p}"/>`};
+ const A=[[-52,98],[12,82],[66,95],[128,76],[178,90],[244,84]],B=[[-95,92],[-28,70],[22,96],[84,72],[150,94],[212,66]];
+ $('stars').innerHTML=[[A,'-40px','3%',190,0],[B,'calc(100% - 140px)','17%',200,8],[A,'8%','46%',90,40],[B,'-50px','72%',170,-20],[A,'calc(100% - 120px)','79%',150,65],[B,'55%','-30px',80,15]]
+ .map(([r,x,y,s,turn])=>`<svg viewBox="0 0 200 200" style="left:${x};top:${y};width:${s}px;height:${s}px;transform:rotate(${turn}deg)">${star(r,17)}</svg>`).join('');
+}
+/* ---------- модель ---------- */
+const newBuild=name=>({id:uid(),name,weapons:[],arts:[],sand:'',cup:'',crown:'',subs:'',goals:''});
+const newChar=name=>({id:uid(),name,en:'',el:'',w:'',r:'5',img:'',banner:'',fav:false,myCons:0,talents:['Обычная атака','Элементальный навык','Взрыв стихии'],talentNote:'',builds:[newBuild('Основная')],teams:[],cons:['','','','','',''],note:'',done:{}});
+const char=id=>S.chars.find(c=>c.id===id);
+const lib=(kind,id)=>S[kind].find(x=>x.id===id);
+
+/* ---------- элементы ---------- */
+const pic=(o,r,cls='')=>`<span class="pic ${cls} ${['3','4','5'].includes(r)?'r'+r:''}">${safeImg(o.img)?`<img src="${o.img}" alt="">`:esc((o.name||'?').trim()[0]||'?')}</span>`;
+const btn=(a,v,label,cls='')=>`<button data-a="${a}" data-v="${esc(v)}" class="${cls}">${label}</button>`;
+const area=(label,attr,val)=>`<label class="f">${label}<textarea rows="1" ${attr}>${esc(val)}</textarea></label>`;
+const field=(label,path,val)=>area(label,`data-p="${path}"`,val);
+const select=(label,path,val,opts)=>`<label class="f">${label}<select data-p="${path}"><option value="">не выбрано</option>${opts.map(o=>`<option ${o===val?'selected':''}>${o}</option>`).join('')}</select></label>`;
+const moves=(list,i)=>`<div class="wrap mini">${btn('up',list+'.'+i,'↑ Выше')}${btn('down',list+'.'+i,'↓ Ниже')}${btn('del',list+'.'+i,'Удалить')}</div>`;
+const names=o=>`<div class="name">${esc(o.name)||'Без названия'}</div><small>${esc(o.en)}</small>`;
+const table=rows=>'<table>'+rows.map(([k,v])=>`<tr><td>${k}</td><td>${esc(v)||'—'}</td></tr>`).join('')+'</table>';
+const warn=()=>saveError?`<div class="glass card">⚠️ ${esc(saveError)}</div>`:'';
+const grow=()=>document.querySelectorAll('textarea').forEach(fit);
+function fit(t){t.style.height='auto';t.style.height=t.scrollHeight+2+'px'}
+const TAL={'Обычная атака':'Атака','Элементальный навык':'Навык','Взрыв стихии':'Взрыв'};
+const ACTS=['E','E (зажать)','Q','Атака','Заряженная','Падение','Рывок','Прыжок'];
+
+/* ---------- экраны ---------- */
+function render(){
+ const c=V.id&&char(V.id);
+ if(V.s==='char'&&c)view(c);else if(V.s==='edit'&&c)edit(c);else if(V.s==='lib')library();else if(V.s==='settings')settings();else{V={s:'home'};home()}
+ grow();
+}
+function go(v){V=v;render();scrollTo(0,0)}
+const filterCount=()=>[F.el,F.w,F.r,F.fav].filter(Boolean).length;
+function home(){
+ const n=filterCount();
+ app.innerHTML=warn()+`<header><h1>Мои билды</h1><div>${btn('go','lib','Арсенал')}${btn('go','settings','⚙︎')}</div></header>
+ <div class="row"><div><input id="q" placeholder="Поиск" value="${esc(F.q)}"></div>${btn('filters','','Фильтры'+(n?' · '+n:''),n?'on':'')}</div>
+ <div class="wrap">${btn('add','','+ Новый персонаж','main')}</div><div id="list"></div>`;
+ $('q').oninput=e=>{F.q=e.target.value;list()};list();
+}
+function list(){
+ const q=F.q.toLowerCase();
+ const l=S.chars.filter(c=>(c.name+' '+c.en).toLowerCase().includes(q)&&(!F.el||c.el===F.el)&&(!F.w||c.w===F.w)&&(!F.r||c.r===F.r)&&(!F.fav||c.fav));
+ $('list').innerHTML=l.length?'<div class="grid">'+l.map((c,i)=>`<div class="tile glass" data-a="open" data-v="${c.id}" style="animation-delay:${Math.min(i,10)*40}ms">${c.fav?'<span class="star">★</span>':''}${pic(c,c.r)}<div class="name">${esc(c.name)||'Без имени'}</div><small>${esc(c.en)}</small></div>`).join('')+'</div>':`<p class="empty">${S.chars.length?'Никого не найдено. Сбросьте фильтры.':'Пока пусто. Создайте первую карточку.'}</p>`;
+}
+function filterSheet(){
+ const group=(title,k,opts,suf='')=>`<h3>${title}</h3><div class="wrap" style="margin:0">${opts.map(v=>btn('filter',k+':'+v,v+suf,F[k]===v?'on':'')).join('')}</div>`;
+ sheet(`<header><h2 style="margin:0">Фильтры</h2>${btn('close','','Готово','main')}</header>${btn('favf','','★ Только избранные',F.fav?'on':'')}
+ ${group('Стихия','el',EL)}${group('Оружие','w',WP)}${group('Редкость','r',['5','4'],'★')}<div class="wrap">${btn('reset','','Сбросить всё')}</div>`);
+}
+function view(c){
+ const b=c.builds[0],empty='<p class="empty">Пока пусто. Нажмите «Изменить».</p>';
+ const weapons=b.weapons.map(x=>lib('weapons',x.id)).filter(Boolean);
+ const sets=b.arts.map(x=>({tag:x.tag,note:x.note,list:x.ids.map(id=>lib('arts',id)).filter(Boolean)})).filter(x=>x.list.length);
+ const setHtml=(s,i)=>`<div class="item"><span class="rank">${i?'Вариант '+(i+1):'Лучший набор'}${s.tag?' · '+esc(s.tag):''}</span><div class="sets">${s.list.map(a=>`<div>${pic(a,'','big')}${names(a)}</div>`).join('')}</div>${s.note?`<small style="margin-top:8px">${esc(s.note)}</small>`:''}</div>`;
+ const stats=table([...STATS.slice().reverse().map(([k,n])=>[n,b[k]]),['Подстаты',b.subs]]);
+ const goals=b.goals.split('\n').filter(x=>x.trim());
+ app.innerHTML=warn()+`<header>${btn('go','home','‹ Назад')}<div>${btn('fav','',c.fav?'★':'☆',c.fav?'on':'')}${btn('edit','','Изменить')}</div></header>
+ <div class="stack">
+ <section class="glass hero wide card" style="padding:0 0 18px"><div class="banner" ${safeImg(c.banner)?`style="background-image:url(${c.banner})"`:''}></div>${pic(c,c.r)}
+  <h1>${esc(c.name)||'Без имени'}</h1><small>${esc(c.en)}</small>
+  <div class="chips">${c.r?`<span class="chip">${'★'.repeat(+c.r||0)}</span>`:''}${c.el?`<span class="chip">${esc(c.el)}</span>`:''}${c.w?`<span class="chip">${esc(c.w)}</span>`:''}</div></section>
+ <section class="glass card"><h2>Оружие</h2>${weapons.map((o,i)=>`<div class="item"><span class="rank">${i?i+1+' место':'Лучшее'}</span><br>${pic(o,o.r,'big')}${names(o)}${table([['Базовая атака',o.atk],['Доп. стат',o.sub]])}</div>`).join('')||empty}</section>
+ <section class="glass card"><h2>Артефакты</h2>${sets.length?setHtml(sets[0],0):empty}${stats}${sets.length>1?'<h3>Другие варианты</h3>'+sets.slice(1).map((s,i)=>setHtml(s,i+1)).join(''):''}</section>
+ <section class="glass card wide"><h2>Цели по статам</h2>${goals.length?table(goals.map((g,i)=>{const p=g.indexOf(':');return p>0?[esc(g.slice(0,p)),g.slice(p+1).trim()]:['Цель '+(i+1),g]})):empty}</section>
+ <section class="glass card wide"><h2>Порядок прокачки талантов</h2><div class="talents">${c.talents.map((t,i)=>`${i?'<span class="arrow">→</span>':''}<div class="talent"><b>${i+1}</b>${esc(TAL[t]||t)}</div>`).join('')}</div></section>
+ <section class="glass card wide"><h2>Отряды</h2><div class="teams">${c.teams.map((t,i)=>`<div class="teambox"><div class="name"><b>${esc(t.name)}</b></div>${teamGrid(t)}${t.note?`<small style="margin-top:8px">${esc(t.note)}</small>`:''}<h3>Ротация</h3>${steps(t)}<div class="wrap mini">${btn('rot',i,(t.rot||[]).length?'Изменить ротацию':'+ Составить ротацию')}</div></div>`).join('')||empty}</div></section>
+ </div>`;
+}
+function steps(t,editing){
+ const l=t.rot||[];
+ if(!l.length)return'<small>Пока не составлена.</small>';
+ return'<div class="steps">'+l.map((s,i)=>{const p=char(s.id)||{name:'?'};return`${i?'<span style="color:var(--acc)">›</span>':''}<span class="step ${editing&&rot.sel===i?'sel':''}" ${editing?`data-a="sel" data-v="${i}"`:''} title="${esc(p.name)}">${pic(p,p.r)}<b>${esc(s.act)}</b>${s.n>1?' ×'+(+s.n):''}</span>`}).join('')+'</div>';
+}
+function rotSheet(){
+ const c=char(V.id),t=c.teams[rot.ti],ids=[...new Set(t.slots.flat())].filter(char);
+ if(!ids.includes(rot.who))rot.who=ids[0]||'';
+ const keep=$('sheet').scrollTop;
+ sheet(`<header><h2 style="margin:0">Ротация</h2>${btn('close','','Готово','main')}</header>
+ ${ids.length?`<h3 style="margin-top:0">1. Кто действует</h3><div class="heroes">${ids.map(id=>{const p=char(id);return btn('who',id,pic(p,p.r)+'<br>'+esc(p.name),rot.who===id?'on':'')}).join('')}</div>
+ <h3>2. Что делает</h3><div class="wrap" style="margin:0">${ACTS.map(a=>btn('act',a,a)).join('')}</div>`:'<p class="empty">Сначала добавьте персонажей в отряд.</p>'}
+ <h3>Порядок действий</h3>${steps(t,true)}
+ ${rot.sel>=0&&t.rot?.[rot.sel]?`<div class="wrap mini">${btn('smove','-1','← Раньше')}${btn('smove','1','Позже →')}${btn('srep','','Повторить ещё раз +1')}${btn('sdel','','Удалить шаг')}</div>`:'<small style="margin-top:8px">Нажмите на шаг, чтобы передвинуть, повторить или удалить его.</small>'}
+ <div class="wrap mini">${btn('undo','','Отменить последний')}${btn('clearrot','','Очистить')}</div>`);
+ $('sheet').scrollTop=keep;
+}
+function teamGrid(t,ti){
+ return '<div class="team">'+t.slots.map((s,si)=>'<div>'+s.map((id,i)=>{const p=char(id);if(!p)return'';return`<div class="${i?'alt':''}" ${ti===undefined?`data-a="open" data-v="${p.id}"`:''}>${pic(p,p.r)}<div class="pre">${esc(p.name)}</div>${ti===undefined?'':btn('unslot',ti+'.'+si+'.'+i,'×')}</div>`}).join('')+(ti===undefined?'':btn('slot',ti+'.'+si,s.length?'+ замена':'+ герой'))+'</div>').join('')+'</div>';
+}
+function edit(c){
+ const b=c.builds[0],B='builds.0';
+ const row=(o,r)=>`<div class="row" style="margin-bottom:8px">${pic(o,r,'fit')}<div>${names(o)}</div></div>`;
+ app.innerHTML=warn()+`<header>${btn('done','','‹ Готово','main')}${btn('remove','','Удалить карточку')}</header><div class="stack">
+ <section class="glass card wide"><h2>Персонаж</h2><div class="row">${pic(c,c.r)}<div class="wrap" style="margin:0">${btn('photo','char','Аватарка')}${btn('photo','banner','Баннер')}${c.banner?btn('nobanner','','Убрать баннер'):''}</div></div>
+ ${field('Имя, как в игре','name',c.name)}${field('Имя на английском','en',c.en)}${select('Стихия','el',c.el,EL)}${select('Оружие','w',c.w,WP)}${select('Редкость (звёзды)','r',c.r,['5','4'])}</section>
+ <section class="glass card"><h2>Оружие</h2><small>Сверху лучшее.</small>
+ ${b.weapons.map((x,i)=>{const o=lib('weapons',x.id);return o?`<div class="teambox" style="margin-top:12px">${row(o,o.r)}<div class="mini">${btn('item','weapons:'+o.id,'Фото, название и статы')}</div>${moves(B+'.weapons',i)}</div>`:''}).join('')}
+ <div class="wrap">${btn('pickweapon','','+ Оружие','main')}</div></section>
+ <section class="glass card"><h2>Артефакты</h2><small>Сверху лучший набор.</small>
+ ${b.arts.map((x,i)=>`<div class="teambox" style="margin-top:12px">${x.ids.map(id=>lib('arts',id)).filter(Boolean).map(a=>row(a)+`<div class="mini" style="margin-bottom:8px">${btn('item','arts:'+a.id,'Фото и название')}</div>`).join('')}${x.ids.length<2?`<div class="mini">${btn('second',i,'+ второй набор (2+2)')}</div>`:''}${field('Сколько частей: 4 или 2+2',B+'.arts.'+i+'.tag',x.tag)}${moves(B+'.arts',i)}</div>`).join('')}
+ <div class="wrap">${btn('pickart','','+ Набор артефактов','main')}</div>
+ <h3>Главные статы и подстаты</h3>${STATS.slice().reverse().map(([k,n])=>field(n,B+'.'+k,b[k])).join('')}${field('Подстаты',B+'.subs',b.subs)}</section>
+ <section class="glass card"><h2>Цели по статам</h2>${field('Каждая с новой строки, например «HP: 30 000»',B+'.goals',b.goals)}</section>
+ <section class="glass card"><h2>Таланты</h2><small>Сверху тот, что качать первым.</small>${c.talents.map((t,i)=>`<div class="row mini" style="margin-top:8px"><div>${i+1}. ${esc(TAL[t]||t)}</div>${btn('up','talents.'+i,'↑')}${btn('down','talents.'+i,'↓')}</div>`).join('')}</section>
+ <section class="glass card wide"><h2>Отряды</h2><small>Сверху сильнейший. Ротация составляется на странице персонажа.</small>
+ ${c.teams.map((t,i)=>`<div class="teambox" style="margin-top:12px">${field('Название','teams.'+i+'.name',t.name)}${teamGrid(t,i)}${field('Пояснение','teams.'+i+'.note',t.note)}${moves('teams',i)}</div>`).join('')}
+ <div class="wrap">${btn('addteam','','+ Отряд','main')}</div></section></div>`;
+}
+function library(){
+ const part=(kind,title)=>`<section class="glass card"><h2>${title}</h2>${S[kind].map(o=>`<div class="row" style="margin-bottom:10px;cursor:pointer" data-a="item" data-v="${kind}:${o.id}">${pic(o,o.r,'fit')}<div>${names(o)}</div></div>`).join('')}<div class="wrap">${btn('newitem',kind,'+ Добавить','main')}</div></section>`;
+ app.innerHTML=warn()+`<header>${btn('go','home','‹ Назад')}<h1>Арсенал</h1></header><div class="stack">${part('weapons','Оружие')}${part('arts','Артефакты')}</div>`;
+}
+function settings(){
+ app.innerHTML=warn()+`<header>${btn('go','home','‹ Назад')}<h1>Настройки</h1></header><div class="stack">
+ <section class="glass card"><h2>Цветовая тема</h2><div class="wrap" style="margin:0">${[['plum','Слива'],['night','Ночь'],['forest','Лес'],['amber','Янтарь'],['light','Светлая']].map(([v,l])=>btn('theme',v,l,S.theme===v?'on':'')).join('')}</div></section>
+ <section class="glass card"><h2>Прозрачность стекла</h2><input id="glassrange" type="range" min="0" max="100" value="${Number(S.glass??65)}" aria-label="Прозрачность стекла"><small>Влево — плотное матовое, вправо — прозрачное.</small></section>
+ <section class="glass card"><h2>Обои</h2><div class="wrap" style="margin:0">${btn('photo','wall','Выбрать фото')}${btn('nowall','','Убрать')}</div></section>
+ <section class="glass card"><h2>Резервная копия</h2><small>Карточки хранятся только на этом телефоне.</small><div class="wrap">${btn('export','','Сохранить копию','main')}${btn('import','','Восстановить')}</div></section></div>`;
+ $('glassrange').oninput=e=>{S.glass=+e.target.value;glass();save()};
+}
+
+/* ---------- всплывающая панель ---------- */
+function sheet(html){$('sheet').innerHTML=html;$('over').classList.add('show');grow()}
+function close(){$('over').classList.remove('show');pickFn=null}
+function picker(kind,title,done){
+ pickFn=done;
+ const l=kind==='chars'?S.chars.filter(c=>c.id!==done.skip):S[kind];
+ sheet(`<header><h2>${title}</h2>${btn('close','','Закрыть')}</header>${btn('create',kind,'+ Создать новое','main')}<div class="grid">${l.map(o=>`<div class="tile glass" data-a="chosen" data-v="${o.id}">${pic(o,o.r)}<div>${esc(o.name)}</div></div>`).join('')}</div>`);
+}
+function itemForm(kind,id,after){
+ const old=id&&lib(kind,id),o=old?{...old}:{id:uid(),name:'',en:'',img:'',r:'5',own:false};
+ const draw=()=>{sheet(`<header><h2 style="margin:0">${kind==='weapons'?'Оружие':'Артефакты'}</h2>${btn('close','','Отмена')}</header>
+ <div style="text-align:center">${pic(o,kind==='weapons'?o.r:'','big')}<div class="wrap" style="justify-content:center">${btn('itemphoto','','Выбрать фото')}</div></div>
+ ${area('Название, как в игре','id="iname"',o.name)}${area('Название на английском','id="ien"',o.en)}
+ ${kind==='weapons'?`<label class="f">Редкость (звёзды)<select id="ir">${['5','4','3'].map(r=>`<option ${o.r===r?'selected':''}>${r}</option>`).join('')}</select></label>${area('Базовая атака','id="iatk"',o.atk)}${area('Доп. стат','id="isub"',o.sub)}`:''}
+ <div class="wrap">${btn('itemsave','','Сохранить','main')}${old?btn('itemdel','','Удалить'):''}</div>`)};
+ const read=()=>{o.name=$('iname').value.trim();o.en=$('ien').value.trim();if(kind==='weapons'){o.r=$('ir').value;o.atk=$('iatk').value.trim();o.sub=$('isub').value.trim()}};
+ forms.photo=()=>{read();chooseImage(420,false,d=>{o.img=d;draw()},'image/png')};
+ forms.save=()=>{read();if(!o.name){$('iname').focus();return}
+  if(old)Object.assign(old,o);else S[kind].push(o);close();save();after?after(o.id):render()};
+ forms.del=()=>{if(!confirm('Удалить из арсенала и из всех карточек?'))return;
+  S[kind]=S[kind].filter(x=>x.id!==id);
+  S.chars.forEach(c=>c.builds.forEach(b=>{if(kind==='weapons')b.weapons=b.weapons.filter(x=>x.id!==id);else{b.arts.forEach(a=>a.ids=a.ids.filter(x=>x!==id));b.arts=b.arts.filter(a=>a.ids.length)}}));
+  close();save();render()};
+ draw();
+}
+const forms={};
+
+/* ---------- фото и копии ---------- */
+function chooseImage(max,square,done,type){imgFn={max,square,done,type:type||(square?'image/png':'image/jpeg')};$('img').click()}
+$('img').onchange=e=>{
+ const f=e.target.files[0];e.target.value='';if(!f||!imgFn)return;
+ const {max,square,done,type}=imgFn,img=new Image(),url=URL.createObjectURL(f);
+ img.onload=()=>{
+  const side=Math.min(img.width,img.height),sw=square?side:img.width,sh=square?side:img.height,k=Math.min(1,max/Math.max(sw,sh)),c=document.createElement('canvas');
+  c.width=Math.round(sw*k);c.height=Math.round(sh*k);
+  c.getContext('2d').drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,0,0,c.width,c.height);
+  URL.revokeObjectURL(url);done(c.toDataURL(type,.84));
+ };
+ img.onerror=()=>alert('Не получилось открыть это фото.');img.src=url;
+};
+async function exportData(){
+ const file=new File([JSON.stringify(S)],'moi-bildy-kopiya.json',{type:'application/json'});
+ if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+const idOk=x=>typeof x==='string'&&/^[a-z0-9]+$/.test(x);
+$('imp').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{
+  const d=JSON.parse(await f.text());
+  const all=[...d.chars,...d.weapons,...d.arts,...d.chars.flatMap(c=>c.builds)];
+  if(!all.every(x=>idOk(x.id))||!d.chars.every(c=>c.builds.length&&Array.isArray(c.teams)&&Array.isArray(c.talents)&&Array.isArray(c.cons)))throw 0;
+  if(!confirm('Заменить все текущие карточки данными из копии?'))return;
+  S={...blank(),...d};save();look();go({s:'home'});
+ }catch(err){alert('Это не похоже на копию из приложения.')}
+};
+
+/* ---------- действия ---------- */
+function listAt(c,path){const p=path.split('.'),i=+p.pop();return[p.reduce((o,k)=>o[k],c),i]}
+function click(e){
+ const t=e.target.closest('[data-a]');if(!t)return;
+ const a=t.dataset.a,v=t.dataset.v,c=V.id&&char(V.id),b=c&&c.builds[0];
+ const team=c&&c.teams[rot.ti],turn=()=>{save();view(c);rotSheet()};
+ const again=()=>{save();render()};
+ switch(a){
+  case'go':go({s:v});break;
+  case'open':go({s:'char',id:v});break;
+  case'add':{const n=newChar('');S.chars.push(n);save();go({s:'edit',id:n.id});break}
+  case'filters':filterSheet();break;
+  case'filter':{const[k,x]=v.split(':');F[k]=F[k]===x?'':x;home();filterSheet();break}
+  case'favf':F.fav=!F.fav;home();filterSheet();break;
+  case'reset':F={q:F.q,el:'',w:'',r:'',fav:false};home();filterSheet();break;
+  case'rot':rot={ti:+v,who:'',sel:-1};$('sheet').scrollTop=0;rotSheet();break;
+  case'who':rot.who=v;rotSheet();break;
+  case'act':{team.rot=team.rot||[];const at=rot.sel>=0?rot.sel+1:team.rot.length;team.rot.splice(at,0,{id:rot.who,act:v,n:1});if(rot.sel>=0)rot.sel=at;turn();break}
+  case'sel':rot.sel=rot.sel===+v?-1:+v;rotSheet();break;
+  case'smove':{const i=rot.sel,j=i+(+v);if(j>=0&&j<team.rot.length){[team.rot[i],team.rot[j]]=[team.rot[j],team.rot[i]];rot.sel=j;turn()}break}
+  case'srep':team.rot[rot.sel].n=(+team.rot[rot.sel].n||1)+1;turn();break;
+  case'sdel':team.rot.splice(rot.sel,1);rot.sel=-1;turn();break;
+  case'undo':if(team.rot?.length){team.rot.pop();rot.sel=-1;turn()}break;
+  case'clearrot':if(confirm('Очистить ротацию?')){team.rot=[];rot.sel=-1;turn()}break;
+  case'fav':c.fav=!c.fav;again();break;
+  case'edit':go({s:'edit',id:c.id});break;
+  case'done':go({s:'char',id:c.id});break;
+  case'remove':if(confirm('Удалить карточку «'+(c.name||'без имени')+'»?')){S.chars=S.chars.filter(x=>x!==c);S.chars.forEach(x=>x.teams.forEach(tm=>{tm.slots=tm.slots.map(s=>s.filter(id=>id!==c.id));tm.rot=(tm.rot||[]).filter(s=>s.id!==c.id)}));save();go({s:'home'})}break;
+  case'nobanner':c.banner='';again();break;
+  case'up':case'down':{const[l,i]=listAt(c,v),j=a==='up'?i-1:i+1;if(j>=0&&j<l.length){[l[i],l[j]]=[l[j],l[i]];again()}break}
+  case'del':if(confirm('Удалить?')){const[l,i]=listAt(c,v);l.splice(i,1);again()}break;
+  case'photo':
+   if(v==='wall')chooseImage(1400,false,d=>{S.wall=d;save();look()});
+   else if(v==='banner')chooseImage(1200,false,d=>{c.banner=d;again()});
+   else chooseImage(360,true,d=>{c.img=d;again()},'image/jpeg');break;
+  case'pickweapon':picker('weapons','Выберите оружие',id=>{if(!b.weapons.some(x=>x.id===id))b.weapons.push({id,tag:'',note:''});again()});break;
+  case'pickart':picker('arts','Выберите артефакты',id=>{b.arts.push({ids:[id],tag:'',note:''});again()});break;
+  case'second':picker('arts','Второй набор',id=>{b.arts[+v].ids.push(id);again()});break;
+  case'addteam':c.teams.push({name:'Отряд '+(c.teams.length+1),note:'',slots:[[c.id],[],[],[]]});again();break;
+  case'slot':{const[ti,si]=v.split('.').map(Number),slot=c.teams[ti].slots[si];
+   picker('chars','Выберите персонажа',id=>{if(!slot.includes(id))slot.push(id);again()});break}
+  case'unslot':{const[ti,si,i]=v.split('.').map(Number);c.teams[ti].slots[si].splice(i,1);again();break}
+  case'chosen':{const f=pickFn;close();f(v);break}
+  case'create':
+   if(v==='chars')sheet(`<header><h2 style="margin:0">Новый персонаж</h2>${btn('close','','Отмена')}</header>${area('Имя, как в игре','id="newname"','')}<div class="wrap">${btn('mkchar','','Добавить','main')}</div>`);
+   else itemForm(v,null,pickFn);break;
+  case'mkchar':{const name=$('newname').value.trim();if(!name)break;const n=newChar(name),f=pickFn;S.chars.push(n);close();f(n.id);break}
+  case'close':close();if(V.s==='home')home();break;
+  case'newitem':itemForm(v);break;
+  case'item':{const[k,id]=v.split(':');itemForm(k,id);break}
+  case'itemphoto':forms.photo();break;
+  case'itemsave':forms.save();break;
+  case'itemdel':forms.del();break;
+  case'theme':S.theme=v;look();again();break;
+  case'nowall':S.wall='';look();again();break;
+  case'export':exportData();break;
+  case'import':$('imp').click();break;
+ }
+}
+app.addEventListener('click',click);$('sheet').addEventListener('click',click);
+app.addEventListener('input',e=>{
+ if(e.target.tagName==='TEXTAREA')fit(e.target);
+ const p=e.target.dataset.p;if(!p)return;
+ const keys=p.split('.'),last=keys.pop();keys.reduce((o,k)=>o[k],char(V.id))[last]=e.target.value;save();
+});
+$('sheet').addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')fit(e.target)});
+app.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.p==='r')render()});
+start();
+</script>
+</body>
+</html>
